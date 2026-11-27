@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>איך אתר אינטרנט באמת עובד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060914; --panel:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+  --txt:#e8ecff; --mut:#9aa4c7;
+  --cyan:#22d3ee; --violet:#a78bfa; --pink:#f472b6; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Heebo","Segoe UI",Arial,system-ui,sans-serif}
+canvas#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;animation:float 18s ease-in-out infinite}
+.b1{width:520px;height:520px;background:var(--violet);top:-160px;right:-120px}
+.b2{width:460px;height:460px;background:var(--cyan);bottom:-180px;left:-100px;animation-delay:-6s}
+.b3{width:340px;height:340px;background:var(--pink);top:40%;right:55%;animation-delay:-12s;opacity:.2}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-60px,40px) scale(1.15)}}
+
+.slide{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:5vh 6vw 9vh;opacity:0;pointer-events:none;transform:scale(.97);transition:opacity .7s,transform .7s}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.r{opacity:0}
+.slide.active .r{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * .18s)}
+@keyframes rise{from{opacity:0;transform:translateY(28px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+
+.kicker{font-size:1.05rem;letter-spacing:.12em;color:var(--cyan);margin-bottom:12px;font-weight:700}
+h1{font-size:clamp(2.8rem,7vw,6rem);line-height:1.05;font-weight:900;text-align:center}
+h2{font-size:clamp(2.1rem,4.4vw,3.6rem);font-weight:900;text-align:center;margin-bottom:10px;line-height:1.15}
+.grad{background:linear-gradient(270deg,var(--cyan),var(--violet),var(--pink),var(--cyan));background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.sub{color:var(--mut);font-size:clamp(1.05rem,1.7vw,1.45rem);text-align:center;max-width:950px;margin-top:14px;line-height:1.55}
+.sub b{color:var(--txt)}
+.pills{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+.pill{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);font-weight:600}
+.en{font-size:.8em;color:var(--mut);font-weight:400}
+
+.card{background:linear-gradient(200deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);
+  border-radius:22px;padding:24px 26px;backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.grid{display:grid;gap:22px;width:100%;max-width:1250px;margin-top:30px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.card h3{font-size:1.5rem;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-weight:800}
+.card p,.card li{color:var(--mut);line-height:1.6;font-size:1.1rem}
+.card p b,.card li b{color:var(--txt)}
+.card ul{list-style:none;display:grid;gap:9px;margin-top:6px}
+.card li{display:flex;gap:10px;align-items:flex-start}
+.ok::before{content:"✔";color:var(--green);font-weight:900}
+.no::before{content:"✖";color:var(--red);font-weight:900}
+.warn::before{content:"⚠";color:var(--amber);font-weight:900}
+.emoji{font-size:2.2rem}
+.tag{font-size:.85rem;padding:3px 12px;border-radius:999px;font-weight:700}
+
+/* analogy */
+.ana{text-align:center;padding:30px 22px;transition:transform .4s}
+.ana:hover{transform:translateY(-8px)}
+.ana .big{font-size:4rem;margin-bottom:6px;display:inline-block;animation:bob 3s ease-in-out infinite}
+.ana:nth-child(2) .big{animation-delay:-1s}.ana:nth-child(3) .big{animation-delay:-2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ana .role{font-size:.95rem;letter-spacing:.06em;font-weight:800;margin:8px 0 4px}
+
+/* diagrams */
+.diagram{width:100%;max-width:1200px;margin-top:20px}
+.diagram svg{width:100%;height:auto;overflow:visible}
+.nlabel{fill:var(--txt);font-weight:800;font-size:21px;text-anchor:middle}
+.nsub{fill:var(--mut);font-size:15px;text-anchor:middle}
+.wire{stroke:rgba(255,255,255,.18);stroke-width:3;fill:none;stroke-dasharray:8 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.zone{fill:none;stroke-width:2;stroke-dasharray:6 6}
+.glow{filter:drop-shadow(0 0 8px currentColor)}
+
+/* table */
+table{width:100%;max-width:1100px;border-collapse:separate;border-spacing:0 10px;margin-top:22px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:0 18px;font-size:1.05rem}
+td{background:var(--panel);padding:14px 18px;font-size:1.12rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+td:first-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0;font-weight:800}
+td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+.meter{height:10px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px;width:180px}
+.meter i{display:block;height:100%;border-radius:9px;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1) .8s}
+.slide.active .meter i{width:var(--w)}
+
+/* git */
+.timeline{display:flex;align-items:center;justify-content:space-between;margin:40px 4px 8px;position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(270deg,var(--violet),var(--cyan));opacity:.6}
+.commit{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--bg);border:4px solid var(--cyan);
+  box-shadow:0 0 18px var(--cyan);transform:scale(0)}
+.commit span{position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9rem;color:var(--mut)}
+.commit em{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-style:normal;font-family:Consolas,monospace;font-size:.8rem;color:var(--violet)}
+.slide.active .commit{animation:pop .5s forwards}
+.slide.active .commit:nth-child(1){animation-delay:.9s}.slide.active .commit:nth-child(2){animation-delay:1.3s}
+.slide.active .commit:nth-child(3){animation-delay:1.7s}.slide.active .commit:nth-child(4){animation-delay:2.1s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.code{direction:ltr;text-align:left;font-family:Consolas,"Cascadia Code",monospace;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--green);font-size:.95rem;margin-top:14px;line-height:1.7}
+.code .c{color:#6b7599}
+
+/* why github */
+.why{text-align:right;position:relative;overflow:hidden;transition:transform .4s}
+.why:hover{transform:translateY(-6px)}
+.why .num{font-size:2.6rem;font-weight:900;line-height:1}
+.why::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--c)}
+.why::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:var(--c);filter:blur(70px);opacity:.25;top:-60px;left:-60px}
+
+/* pipeline */
+.pipe{display:flex;align-items:stretch;width:100%;max-width:1250px;margin-top:40px;position:relative}
+.step{flex:1;text-align:center;position:relative;padding:0 8px}
+.step .dot{width:84px;height:84px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;font-size:2.3rem;
+  background:#0d1328;border:1px solid var(--line);position:relative;z-index:1}
+.step h4{font-size:1.25rem;margin-bottom:6px;font-weight:800}.step p{color:var(--mut);font-size:1rem;line-height:1.45}
+.track{position:absolute;top:40px;left:10%;right:10%;height:4px;background:rgba(255,255,255,.08);border-radius:4px}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(270deg,var(--violet),var(--cyan),var(--green));box-shadow:0 0 16px var(--cyan)}
+.slide.active .track i{animation:fill 3.6s cubic-bezier(.5,0,.3,1) .8s forwards}
+@keyframes fill{to{width:100%}}
+.slide.active .step .dot{animation:lit .6s forwards}
+.slide.active .step:nth-child(2) .dot{animation-delay:.8s}.slide.active .step:nth-child(3) .dot{animation-delay:1.7s}
+.slide.active .step:nth-child(4) .dot{animation-delay:2.6s}.slide.active .step:nth-child(5) .dot{animation-delay:3.5s}
+.slide.active .step:nth-child(6) .dot{animation-delay:4.4s}
+@keyframes lit{to{border-color:var(--cyan);box-shadow:0 0 30px rgba(34,211,238,.55);background:#0f2a3a}}
+.live{direction:ltr;margin-top:44px;display:inline-flex;align-items:center;gap:14px;padding:16px 28px;border-radius:999px;
+  background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5);font-family:Consolas,monospace;font-size:1.3rem}
+.live .pulse{width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 18px rgba(52,211,153,0)}}
+
+.verdict{margin-top:28px;font-size:clamp(1.25rem,2.1vw,1.8rem);text-align:center;padding:18px 30px;border-radius:18px;
+  background:linear-gradient(270deg,rgba(34,211,238,.12),rgba(167,139,250,.12));border:1px solid rgba(34,211,238,.35)}
+
+/* nav */
+.nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:10px;align-items:center}
+.nav button{width:11px;height:11px;border-radius:50%;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:.3s}
+.nav button.on{width:34px;border-radius:8px;background:linear-gradient(270deg,var(--cyan),var(--violet))}
+.counter{position:fixed;bottom:18px;left:28px;z-index:5;color:var(--mut);font-family:Consolas,monospace;direction:ltr}
+.hint{position:fixed;bottom:18px;right:28px;z-index:5;color:var(--mut);font-size:.9rem;opacity:.7}
+.progress{position:fixed;top:0;right:0;height:3px;z-index:5;background:linear-gradient(270deg,var(--cyan),var(--violet),var(--pink));transition:width .6s}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="progress" id="progress"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gfe" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="gbe" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <linearGradient id="gdb" x1="0" x2="1"><stop offset="0" stop-color="#e11d48"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- 1. פתיחה -->
+<section class="slide">
+  <div class="kicker r">בונים את הרשת</div>
+  <h1 class="r" style="--d:1">איך אתר אינטרנט<br><span class="grad">באמת עובד</span></h1>
+  <p class="sub r" style="--d:2">מהדף שרואים, דרך השרת שלא רואים, ועד המקום שבו הקוד גר.</p>
+  <div class="pills r" style="--d:3">
+    <span class="pill">🎨 צד לקוח <span class="en">Front End</span></span>
+    <span class="pill">⚙️ צד שרת <span class="en">Back End</span></span>
+    <span class="pill">🗄️ מסד נתונים <span class="en">Database</span></span>
+    <span class="pill">🌳 Git</span><span class="pill">🐙 GitHub</span>
+  </div>
+</section>
+
+<!-- 2. מסעדה -->
+<section class="slide">
+  <div class="kicker r">חשבו על מסעדה</div>
+  <h2 class="r" style="--d:1">לפתרון אינטרנטי יש <span class="grad">שלושה חלקים</span></h2>
+  <div class="grid g3">
+    <div class="card ana r" style="--d:2">
+      <div class="big">🍽️</div>
+      <div class="role" style="color:var(--cyan)">צד לקוח · Front End</div>
+      <h3 style="justify-content:center">אולם האוכל</h3>
+      <p>כל מה שהאורח רואה ונוגע בו: התפריט, השולחנות, העיצוב.<br><b dir="ltr">HTML · CSS · JavaScript</b><br>רץ אצלכם בדפדפן.</p>
+    </div>
+    <div class="card ana r" style="--d:3">
+      <div class="big">👨‍🍳</div>
+      <div class="role" style="color:var(--violet)">צד שרת · Back End</div>
+      <h3 style="justify-content:center">המטבח</h3>
+      <p>מקבל את ההזמנה, פועל לפי הכללים ומכין את התוצאה. האורחים לא רואים אותו.<br><b dir="ltr">Python · Node · Java</b><br>רץ על שרת.</p>
+    </div>
+    <div class="card ana r" style="--d:4">
+      <div class="big">🗄️</div>
+      <div class="role" style="color:var(--pink)">מסד נתונים · Database</div>
+      <h3 style="justify-content:center">המזווה</h3>
+      <p>המקום שבו הכול נשמר: משתמשים, הזמנות, פוסטים, ניקוד. הוא נמצא ליד המטבח.<br><b dir="ltr">SQLite · PostgreSQL · MySQL</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. תרשים Full Stack -->
+<section class="slide">
+  <div class="kicker r">המערכת המלאה · Full Stack</div>
+  <h2 class="r" style="--d:1">עוקבים אחרי לחיצה אחת <span class="grad">עד הסוף</span></h2>
+  <div class="diagram r" style="--d:2">
+    <svg viewBox="0 0 1100 360">
+      <rect x="630" y="50" width="450" height="262" rx="26" class="zone" stroke="#22d3ee" opacity=".55"/>
+      <text x="855" y="34" fill="#22d3ee" font-weight="800" font-size="18" text-anchor="middle">המכשיר שלכם · צד לקוח</text>
+      <rect x="20" y="50" width="520" height="262" rx="26" class="zone" stroke="#a78bfa" opacity=".55"/>
+      <text x="280" y="34" fill="#a78bfa" font-weight="800" font-size="18" text-anchor="middle">השרת · צד שרת</text>
+
+      <path id="w1" class="wire" d="M895 165 L780 165"/>
+      <path id="w2" class="wire" d="M660 165 L430 165"/>
+      <path id="w3" class="wire" d="M310 165 L200 165"/>
+      <path id="w1b" class="wire" d="M780 190 L895 190" opacity=".5"/>
+      <path id="w2b" class="wire" d="M430 190 L660 190" opacity=".5"/>
+      <path id="w3b" class="wire" d="M200 190 L310 190" opacity=".5"/>
+
+      <circle cx="960" cy="175" r="62" fill="rgba(255,255,255,.06)" stroke="#ffffff33"/>
+      <text x="960" y="194" font-size="54" text-anchor="middle">🧑</text>
+      <text x="960" y="268" class="nlabel">אתם</text><text x="960" y="292" class="nsub">לוחצים על "התחברות"</text>
+
+      <rect x="660" y="113" width="120" height="124" rx="22" fill="url(#gfe)" opacity=".9"/>
+      <text x="720" y="192" font-size="48" text-anchor="middle">🖥️</text>
+      <text x="720" y="268" class="nlabel">צד לקוח</text><text x="720" y="292" class="nsub">הדף בדפדפן</text>
+
+      <rect x="310" y="113" width="120" height="124" rx="22" fill="url(#gbe)" opacity=".9"/>
+      <text x="370" y="192" font-size="48" text-anchor="middle">⚙️</text>
+      <text x="370" y="268" class="nlabel">צד שרת</text><text x="370" y="292" class="nsub">בודק את הסיסמה</text>
+
+      <rect x="82" y="128" width="116" height="94" fill="url(#gdb)"/>
+      <ellipse cx="140" cy="222" rx="58" ry="18" fill="#be123c"/>
+      <ellipse cx="140" cy="128" rx="58" ry="18" fill="#f9a8d4"/>
+      <ellipse cx="140" cy="160" rx="58" ry="18" fill="none" stroke="#ffffff55" stroke-width="2"/>
+      <ellipse cx="140" cy="192" rx="58" ry="18" fill="none" stroke="#ffffff55" stroke-width="2"/>
+      <text x="140" y="268" class="nlabel">מסד נתונים</text><text x="140" y="292" class="nsub">מוצא את החשבון שלכם</text>
+
+      <g class="glow" style="color:#22d3ee"><circle r="9" fill="#22d3ee" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.18;1" calcMode="linear"><mpath href="#w1"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;.18;.181;1"/></circle></g>
+      <g class="glow" style="color:#a78bfa"><circle r="9" fill="#a78bfa" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.18;.36;1" calcMode="linear"><mpath href="#w2"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.18;.181;.36;.361;1"/></circle></g>
+      <g class="glow" style="color:#f472b6"><circle r="9" fill="#f472b6" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.36;.5;1" calcMode="linear"><mpath href="#w3"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.36;.361;.5;.501;1"/></circle></g>
+      <g class="glow" style="color:#34d399"><circle r="9" fill="#34d399" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.52;.66;1" calcMode="linear"><mpath href="#w3b"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.52;.521;.66;.661;1"/></circle></g>
+      <g class="glow" style="color:#34d399"><circle r="9" fill="#34d399" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.66;.84;1" calcMode="linear"><mpath href="#w2b"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.66;.661;.84;.841;1"/></circle></g>
+      <g class="glow" style="color:#34d399"><circle r="9" fill="#34d399" opacity="0">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.84;.98;1" calcMode="linear"><mpath href="#w1b"/></animateMotion>
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.84;.841;.98;.981;1"/></circle></g>
+
+      <text x="780" y="348" text-anchor="middle" fill="#9aa4c7" font-size="18"><tspan fill="#22d3ee">●</tspan> הבקשה יוצאת לדרך</text>
+      <text x="380" y="348" text-anchor="middle" fill="#9aa4c7" font-size="18"><tspan fill="#34d399">●</tspan> התשובה חוזרת: "ברוכים השבים!"</text>
+    </svg>
+  </div>
+  <p class="sub r" style="--d:3"><b>מסד הנתונים תמיד יושב בצד השרת</b>. הדפדפן אף פעם לא מדבר איתו ישירות.</p>
+</section>
+
+<!-- 4. אתר סטטי -->
+<section class="slide">
+  <div class="kicker r">אפשרות 1</div>
+  <h2 class="r" style="--d:1">אתר סטטי: <span class="grad">רק צד לקוח</span></h2>
+  <div class="diagram r" style="--d:2;max-width:1000px">
+    <svg viewBox="0 0 1100 210">
+      <path id="s1" class="wire" d="M860 105 L270 105"/>
+      <path id="s1b" d="M270 120 L860 120" fill="none"/>
+      <circle cx="930" cy="105" r="62" fill="rgba(255,255,255,.06)" stroke="#ffffff33"/>
+      <text x="930" y="124" font-size="54" text-anchor="middle">🧑‍💻</text>
+      <text x="930" y="198" class="nlabel">הדפדפן שלכם</text>
+      <rect x="80" y="40" width="180" height="130" rx="22" fill="url(#gfe)" opacity=".9"/>
+      <text x="170" y="102" font-size="42" text-anchor="middle">📁</text>
+      <text x="170" y="142" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" direction="ltr">index.html · style.css</text>
+      <text x="170" y="198" class="nlabel">קבצים מוכנים מראש</text>
+      <text font-size="30" text-anchor="middle">📄<animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#s1b"/></animateMotion></text>
+      <text font-size="30" text-anchor="middle" opacity="0">🎨<animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#s1b"/></animateMotion><set attributeName="opacity" to="1" begin="0.8s"/></text>
+      <text font-size="30" text-anchor="middle" opacity="0">✨<animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite"><mpath href="#s1b"/></animateMotion><set attributeName="opacity" to="1" begin="1.6s"/></text>
+      <text x="565" y="72" text-anchor="middle" fill="#9aa4c7" font-size="18">מבקשים את הדף, מקבלים את הקבצים. זהו.</text>
+    </svg>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card r" style="--d:3"><h3><span class="emoji">🚀</span> יתרונות</h3><ul>
+      <li class="ok"><span><b>אחסון בחינם</b> ב-GitHub Pages</span></li>
+      <li class="ok"><span><b>מהיר כמו ברק</b>. הקבצים פשוט נשלחים, בלי חישובים</span></li>
+      <li class="ok"><span><b>מאובטח מאוד</b>. אין קוד שרת ואין מסד נתונים לפרוץ אליו</span></li>
+      <li class="ok"><span><b>אפס תחזוקה</b> וקל ללמוד</span></li></ul></div>
+    <div class="card r" style="--d:4"><h3><span class="emoji">🧱</span> מגבלות</h3><ul>
+      <li class="no"><span><b>אין התחברות</b> ואין חשבונות משתמש</span></li>
+      <li class="no"><span><b>אי אפשר לשמור מידע</b> מהגולשים, כמו תגובות או הזמנות</span></li>
+      <li class="no"><span><b>אותו דף לכולם</b>. אין תוכן אישי</span></li>
+      <li class="no"><span>כדי לשנות את התוכן <b>עורכים את הקבצים</b></span></li></ul></div>
+  </div>
+  <p class="sub r" style="--d:5">מושלם עבור תיק עבודות · דף נחיתה · קורות חיים · הזמנה לאירוע · מצגות הסבר</p>
+</section>
+
+<!-- 5. Full Stack -->
+<section class="slide">
+  <div class="kicker r">אפשרות 2</div>
+  <h2 class="r" style="--d:1">אתר Full Stack: <span class="grad">לקוח + שרת + מסד נתונים</span></h2>
+  <div class="grid g2">
+    <div class="card r" style="--d:2"><h3><span class="emoji">💪</span> כוחות על</h3><ul>
+      <li class="ok"><span><b>חשבונות והתחברות</b> לכל משתמש</span></li>
+      <li class="ok"><span><b>שומר מידע</b>: פוסטים, הזמנות, הודעות, ניקוד</span></li>
+      <li class="ok"><span><b>דפים אישיים</b>: "שלום דנה, יש לך 3 הודעות חדשות"</span></li>
+      <li class="ok"><span><b>תשלומים, חיפוש וצ'אט</b>. אפליקציות אמיתיות</span></li></ul></div>
+    <div class="card r" style="--d:3"><h3><span class="emoji">🧩</span> המחיר שמשלמים</h3><ul>
+      <li class="warn"><span><b>שרת שרץ 24/7</b>, ובדרך כלל עולה כסף</span></li>
+      <li class="warn"><span><b>מסד נתונים</b> שצריך להקים, לגבות ולהגן עליו</span></li>
+      <li class="warn"><span><b>אבטחה</b>: סיסמאות, מתקפות, עדכונים בלי סוף</span></li>
+      <li class="warn"><span><b>עוד שפות, כלים וחלקים נעים</b> שצריך ללמוד</span></li>
+      <li class="warn"><span><b>העלאה לאוויר וניטור</b>. כשמשהו נשבר, אתם מתקנים</span></li></ul></div>
+  </div>
+  <p class="sub r" style="--d:4">חשבו על Gmail · Facebook · חנות אונליין · מערכת לזימון תורים</p>
+</section>
+
+<!-- 6. השוואה -->
+<section class="slide">
+  <div class="kicker r">ראש בראש</div>
+  <h2 class="r" style="--d:1">סטטי <span class="grad">מול</span> Full Stack</h2>
+  <table class="r" style="--d:2">
+    <tr><th></th><th>📄 סטטי (רק צד לקוח)</th><th>🏗️ Full Stack</th></tr>
+    <tr><td>עלות</td><td>חינם<div class="meter"><i style="--w:6%;background:var(--green)"></i></div></td><td>חשבון שרת חודשי<div class="meter"><i style="--w:70%;background:var(--amber)"></i></div></td></tr>
+    <tr><td>זמן בנייה</td><td>שעות<div class="meter"><i style="--w:15%;background:var(--green)"></i></div></td><td>שבועות<div class="meter"><i style="--w:85%;background:var(--amber)"></i></div></td></tr>
+    <tr><td>מורכבות</td><td>נמוכה<div class="meter"><i style="--w:18%;background:var(--green)"></i></div></td><td>גבוהה<div class="meter"><i style="--w:90%;background:var(--red)"></i></div></td></tr>
+    <tr><td>דאגות אבטחה</td><td>כמעט אין<div class="meter"><i style="--w:8%;background:var(--green)"></i></div></td><td>הרבה<div class="meter"><i style="--w:80%;background:var(--red)"></i></div></td></tr>
+    <tr><td>שמירת מידע של משתמשים</td><td>✖ לא</td><td>✔ כן</td></tr>
+    <tr><td>התחברות</td><td>✖ לא</td><td>✔ כן</td></tr>
+  </table>
+  <div class="verdict r" style="--d:4">🎯 היום אנחנו בונים <b>אתר סטטי</b> ומעלים אותו ל-<b>GitHub</b>. מהיר, חינמי, ובאוויר תוך דקות.</div>
+</section>
+
+<!-- 7. Git מול GitHub -->
+<section class="slide">
+  <div class="kicker r">איפה הקוד גר</div>
+  <h2 class="r" style="--d:1">Git <span class="grad">מול</span> GitHub</h2>
+  <p class="sub r" style="--d:1">Git היא המצלמה שמצלמת את התמונות. GitHub הוא האלבום ברשת ששומר אותן בבטחה ומאפשר לשתף.</p>
+  <div class="grid g2">
+    <div class="card r" style="--d:2">
+      <h3><span class="emoji">🌳</span> Git <span class="tag" style="background:rgba(167,139,250,.18);color:var(--violet)">כלי</span></h3>
+      <p><b>מכונת זמן לקוד שלכם</b>. רץ על המחשב שלכם ושומר תמונות מצב שנקראות <b>commits</b>. תמיד אפשר לחזור אחורה.</p>
+      <div class="timeline">
+        <div class="commit"><em>a1f3</em><span>דף ראשון</span></div>
+        <div class="commit"><em>b7c2</em><span>הוספנו צבעים</span></div>
+        <div class="commit"><em>c9e0</em><span>אזור חדש</span></div>
+        <div class="commit" style="border-color:var(--green);box-shadow:0 0 18px var(--green)"><em>d4b8</em><span>תיקון שגיאה</span></div>
+      </div>
+      <div class="code" style="margin-top:40px"><span class="c"># save a snapshot</span><br>git add .<br>git commit -m "added colors"</div>
+      <div class="pills" style="margin-top:18px;justify-content:flex-start"><span class="pill" style="font-size:.95rem">💾 עובד בלי אינטרנט</span><span class="pill" style="font-size:.95rem">🆓 חינמי</span><span class="pill" style="font-size:.95rem">🌐 כל המפתחים משתמשים בו</span></div>
+    </div>
+    <div class="card r" style="--d:3">
+      <h3><span class="emoji">🐙</span> GitHub <span class="tag" style="background:rgba(34,211,238,.18);color:var(--cyan)">אתר</span></h3>
+      <p><b>בית בענן</b> לפרויקטים של Git. הפרויקט שלכם שם נקרא <b>מאגר מרוחק</b> <span dir="ltr">(remote repository)</span>.</p>
+      <svg viewBox="0 0 460 190" style="width:100%;margin-top:8px;overflow:visible">
+        <path id="gp1" class="wire" d="M380 120 Q320 60 260 55"/>
+        <path id="gp2" class="wire" d="M80 120 Q140 60 200 55"/>
+        <path id="gp3" d="M200 55 Q140 60 80 120" fill="none"/>
+        <text x="230" y="72" font-size="60" text-anchor="middle">☁️</text>
+        <text x="230" y="14" fill="#22d3ee" font-weight="800" font-size="16" text-anchor="middle">GitHub</text>
+        <text x="390" y="160" font-size="36" text-anchor="middle">💻</text>
+        <text x="70" y="160" font-size="36" text-anchor="middle">💻</text>
+        <text x="390" y="186" class="nsub">אני · push ↑</text>
+        <text x="70" y="186" class="nsub">חבר · pull ↓</text>
+        <g class="glow" style="color:#22d3ee"><circle r="7" fill="#22d3ee"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#gp1"/></animateMotion></circle></g>
+        <g class="glow" style="color:#34d399"><circle r="7" fill="#34d399" opacity="0"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite"><mpath href="#gp3"/></animateMotion><set attributeName="opacity" to="1" begin="1.3s"/></circle></g>
+      </svg>
+      <div class="code"><span class="c"># send it up to GitHub</span><br>git push<br><span class="c"># bring it down from GitHub</span><br>git pull</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. למה GitHub -->
+<section class="slide">
+  <div class="kicker r">למה GitHub?</div>
+  <h2 class="r" style="--d:1">שש סיבות <span class="grad">לאהוב אותו</span></h2>
+  <div class="grid g3">
+    <div class="card why r" style="--d:2;--c:var(--green)"><div class="num" dir="ltr" style="color:var(--green);text-align:right">$0</div><h3 style="margin-top:10px">זה בחינם</h3><p>מאגרים ציבוריים ופרטיים בלי לשלם שקל.</p></div>
+    <div class="card why r" style="--d:3;--c:var(--cyan)"><div class="num">🌍</div><h3 style="margin-top:10px">אחסון אתרים בחינם</h3><p>GitHub Pages הופך את המאגר שלכם לאתר חי עם כתובת משלו.</p></div>
+    <div class="card why r" style="--d:4;--c:var(--violet)"><div class="num">🛟</div><h3 style="margin-top:10px">גיבוי בטוח</h3><p>המחשב התקלקל? הקוד שלכם עדיין שמור במאגר המרוחק.</p></div>
+    <div class="card why r" style="--d:5;--c:var(--amber)"><div class="num">🔁</div><h3 style="margin-top:10px">מעבר בין מחשבים</h3><p>דוחפים מהבית, מושכים בעבודה. אותו פרויקט בכל מקום.</p></div>
+    <div class="card why r" style="--d:6;--c:var(--pink)"><div class="num">🤝</div><h3 style="margin-top:10px">עבודה עם חברים</h3><p>כולם עובדים על אותו פרויקט וממזגים את השינויים יחד.</p></div>
+    <div class="card why r" style="--d:7;--c:var(--red)"><div class="num">🕰️</div><h3 style="margin-top:10px">היסטוריה מלאה</h3><p>כל שינוי, מי עשה אותו ומתי. אפשר לבטל כל טעות.</p></div>
+  </div>
+</section>
+
+<!-- 9. המשימה של היום -->
+<section class="slide">
+  <div class="kicker r">המשימה של היום</div>
+  <h2 class="r" style="--d:1">מרעיון <span class="grad">לאתר חי</span></h2>
+  <div class="pipe r" style="--d:2">
+    <div class="track"><i></i></div>
+    <div class="step"><div class="dot">✍️</div><h4>כותבים</h4><p>בונים את דף הבית, צד הלקוח שלנו</p></div>
+    <div class="step"><div class="dot">📸</div><h4>Commit</h4><p>שומרים תמונת מצב עם Git</p></div>
+    <div class="step"><div class="dot">☁️</div><h4>Push</h4><p>שולחים למאגר שלנו ב-GitHub</p></div>
+    <div class="step"><div class="dot">⚙️</div><h4>Pages</h4><p>מפעילים את GitHub Pages</p></div>
+    <div class="step"><div class="dot">🎉</div><h4>באוויר!</h4><p>משתפים את הקישור עם כל העולם</p></div>
+  </div>
+  <div class="live r" style="--d:5"><span class="pulse"></span>https://your-name.github.io/my-site</div>
+</section>
+
+<nav class="nav" id="nav"></nav>
+<div class="counter" id="counter"></div>
+<div class="hint">חיצים או לחיצה למעבר · F למסך מלא</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const nav=document.getElementById('nav');
+let cur=0;
+slides.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','שקף '+(i+1));b.onclick=e=>{e.stopPropagation();go(i)};nav.appendChild(b)});
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].classList.remove('active');
+  void slides[i].offsetWidth;
+  slides[i].classList.add('active');cur=i;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.getElementById('counter').textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+}
+/* RTL: left arrow = next, right arrow = back */
+document.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(['ArrowRight','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(slides.length-1);
+  if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+document.addEventListener('click',e=>{if(e.target.closest('button,a'))return;go(e.clientX>innerWidth*.75?cur-1:cur+1)});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(cur+(d>0?1:-1))});
+go((parseInt(location.hash.slice(1))||1)-1);
+
+/* animated network background */
+const c=document.getElementById('bg'),x=c.getContext('2d');let W,H,P=[];
+function size(){const r=devicePixelRatio||1;W=c.width=innerWidth*r;H=c.height=innerHeight*r;
+  P=Array.from({length:Math.min(90,Math.floor(innerWidth/16))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}))}
+size();addEventListener('resize',size);
+(function tick(){const r=devicePixelRatio||1,R=140*r;x.clearRect(0,0,W,H);
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    x.fillStyle='rgba(160,180,255,.55)';x.beginPath();x.arc(p.x,p.y,1.6*r,0,7);x.fill()}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<R){x.strokeStyle='rgba(120,160,255,'+(.18*(1-d/R))+')';x.lineWidth=r;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+  requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>
