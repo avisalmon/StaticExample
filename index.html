@@ -45,7 +45,7 @@ h2{font-size:clamp(2.1rem,4.4vw,3.6rem);font-weight:900;text-align:center;margin
 .card{background:linear-gradient(200deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);
   border-radius:22px;padding:24px 26px;backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .grid{display:grid;gap:22px;width:100%;max-width:1250px;margin-top:30px}
-.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
 .card h3{font-size:1.5rem;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-weight:800}
 .card p,.card li{color:var(--mut);line-height:1.6;font-size:1.1rem}
@@ -116,12 +116,12 @@ td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
 .step h4{font-size:1.25rem;margin-bottom:6px;font-weight:800}.step p{color:var(--mut);font-size:1rem;line-height:1.45}
 .track{position:absolute;top:40px;left:10%;right:10%;height:4px;background:rgba(255,255,255,.08);border-radius:4px}
 .track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(270deg,var(--violet),var(--cyan),var(--green));box-shadow:0 0 16px var(--cyan)}
-.slide.active .track i{animation:fill 3.6s cubic-bezier(.5,0,.3,1) .8s forwards}
+.slide.active .track i{animation:fill 4.6s cubic-bezier(.5,0,.3,1) .8s forwards}
 @keyframes fill{to{width:100%}}
 .slide.active .step .dot{animation:lit .6s forwards}
 .slide.active .step:nth-child(2) .dot{animation-delay:.8s}.slide.active .step:nth-child(3) .dot{animation-delay:1.7s}
 .slide.active .step:nth-child(4) .dot{animation-delay:2.6s}.slide.active .step:nth-child(5) .dot{animation-delay:3.5s}
-.slide.active .step:nth-child(6) .dot{animation-delay:4.4s}
+.slide.active .step:nth-child(6) .dot{animation-delay:4.4s}.slide.active .step:nth-child(7) .dot{animation-delay:5.3s}
 @keyframes lit{to{border-color:var(--cyan);box-shadow:0 0 30px rgba(34,211,238,.55);background:#0f2a3a}}
 .live{direction:ltr;margin-top:44px;display:inline-flex;align-items:center;gap:14px;padding:16px 28px;border-radius:999px;
   background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5);font-family:Consolas,monospace;font-size:1.3rem}
@@ -138,10 +138,116 @@ td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
 .counter{position:fixed;bottom:18px;left:28px;z-index:5;color:var(--mut);font-family:Consolas,monospace;direction:ltr}
 .hint{position:fixed;bottom:18px;right:28px;z-index:5;color:var(--mut);font-size:.9rem;opacity:.7}
 .progress{position:fixed;top:0;right:0;height:3px;z-index:5;background:linear-gradient(270deg,var(--cyan),var(--violet),var(--pink));transition:width .6s}
+
+/* ===== tutorial ===== */
+.stephead{display:flex;align-items:center;gap:22px;width:100%;max-width:1250px}
+.stephead h2{text-align:right;margin:0}
+.stephead .kicker{margin-bottom:2px}
+.badge{flex:none;width:78px;height:78px;border-radius:22px;display:grid;place-items:center;font-size:2.5rem;font-weight:900;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));color:#060914;box-shadow:0 0 40px rgba(34,211,238,.45)}
+.tut{grid-template-columns:1fr 1.1fr;align-items:stretch;margin-top:24px}
+@media(max-width:900px){.tut{grid-template-columns:1fr}}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;font-size:1.16rem;color:var(--mut);line-height:1.55}
+ol.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1rem;
+  background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.4);margin-top:1px}
+ol.steps li b{color:var(--txt)}
+.slide.active ol.steps li{animation:rise .6s both}
+.slide.active ol.steps li:nth-child(1){animation-delay:.6s}.slide.active ol.steps li:nth-child(2){animation-delay:.8s}
+.slide.active ol.steps li:nth-child(3){animation-delay:1s}.slide.active ol.steps li:nth-child(4){animation-delay:1.2s}
+.slide.active ol.steps li:nth-child(5){animation-delay:1.4s}.slide.active ol.steps li:nth-child(6){animation-delay:1.6s}
+.chip{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;padding:0 9px;border-radius:7px;
+  background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.35);color:#ddd2ff;white-space:nowrap}
+.chip.g{background:rgba(35,134,54,.25);border-color:rgba(46,160,67,.6);color:#9be9a8;font-family:inherit;font-weight:700}
+.tip{margin-top:18px;padding:12px 16px;border-radius:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;font-size:1.04rem;line-height:1.55}
+.tip b{color:#fff}
+
+/* browser mock */
+.browser,.term{direction:ltr;text-align:left;border-radius:16px;overflow:hidden;border:1px solid #30363d;background:#0d1117;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);display:flex;flex-direction:column}
+.browser{font-family:-apple-system,"Segoe UI",Arial,sans-serif}
+.bbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161b22;border-bottom:1px solid #30363d}
+.bbar>i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bbar>i:nth-child(2){background:#febc2e}.bbar>i:nth-child(3){background:#28c840}
+.url{flex:1;margin-left:10px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:5px 12px;color:#8b949e;font-size:.88rem;font-family:Consolas,monospace}
+.url b{color:#e6edf3;font-weight:400}
+.ttl{flex:1;text-align:center;color:#8b949e;font-size:.85rem;font-family:"Segoe UI",sans-serif}
+.bbody{padding:20px 26px;color:#e6edf3;flex:1}
+.gh-top{display:flex;align-items:center;gap:10px;margin-bottom:16px;color:#8b949e;font-size:.9rem}
+.gh-top span{font-size:1.6rem}
+.gh-h{font-size:1.35rem;font-weight:600;margin-bottom:4px}
+.gh-s{color:#8b949e;font-size:.88rem;margin-bottom:14px}
+.field{margin-bottom:12px}.field label{display:block;font-size:.85rem;color:#e6edf3;margin-bottom:5px;font-weight:600}
+.input{border:1px solid #30363d;background:#010409;border-radius:6px;padding:7px 12px;font-size:.95rem;color:#e6edf3}
+.input.typed::after{content:"▋";color:#2f81f7;animation:blink 1s steps(1) infinite;margin-left:2px}
+.row{display:flex;gap:10px;align-items:flex-end}
+.ghbtn{display:inline-block;background:#238636;color:#fff;font-weight:600;border-radius:6px;padding:7px 18px;font-size:.92rem;border:1px solid rgba(240,246,252,.1)}
+.ghbtn.gray{background:#21262d;border-color:#30363d}
+.slide.active .hl{animation:ring 2.2s ease-in-out 1.6s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 0 4px rgba(34,211,238,.85),0 0 26px rgba(34,211,238,.6)}}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:6px;margin-bottom:4px;font-size:.92rem}
+.radio .o{width:16px;height:16px;border-radius:50%;border:2px solid #6e7681;margin-top:2px;flex:none}
+.radio.on .o{border:5px solid #2f81f7}
+.radio.sq .o{border-radius:4px}
+.radio small{display:block;color:#8b949e}
+.hr{height:1px;background:#30363d;margin:12px 0}
+.ghset{display:grid;grid-template-columns:150px 1fr;gap:20px}
+.side div{padding:6px 10px;border-radius:6px;color:#8b949e;font-size:.88rem}
+.side .cur{background:#1f242c;color:#e6edf3;box-shadow:inset 3px 0 0 #f78166}
+.sel{display:inline-flex;gap:8px;align-items:center;border:1px solid #30363d;background:#21262d;border-radius:6px;padding:5px 12px;font-size:.88rem}
+.live-banner{margin-top:16px;padding:12px 14px;border-radius:6px;background:rgba(46,160,67,.15);border:1px solid rgba(46,160,67,.45);font-size:.9rem;opacity:0}
+.live-banner a{color:#58a6ff}
+.slide.active .live-banner{animation:rise .7s 3.4s both}
+.tabs{display:flex;gap:4px;margin:-6px 0 14px;border-bottom:1px solid #30363d;font-size:.86rem;color:#8b949e}
+.tabs div{padding:6px 12px}.tabs .cur{color:#e6edf3;box-shadow:inset 0 -2px 0 #f78166}
+
+/* terminal */
+.term{font-family:Consolas,"Cascadia Code",monospace;background:#0a0e1a}
+.tbody{padding:18px 20px;font-size:1rem;line-height:1.75;min-height:300px;flex:1}
+.ln{white-space:pre-wrap;word-break:break-all;min-height:1.75em}
+.ln.cmd{color:#e6edf3}.ln.cmd::before{content:"PS> ";color:var(--cyan)}
+.ln.out{color:#8b949e}.ln.good{color:var(--green)}
+.ln.typing::after{content:"▋";color:var(--cyan);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* file tree */
+.tree{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:1.1rem;line-height:2.1;padding:22px 26px}
+.tree .d{color:var(--amber);font-weight:700}
+.tree .f{position:relative;padding-left:34px}
+.tree .f::before{content:"";position:absolute;left:12px;top:-14px;height:31px;width:16px;border-left:1px solid #3a4466;border-bottom:1px solid #3a4466}
+.tree .f.deep{padding-left:68px}.tree .f.deep::before{left:46px}
+.tree small{color:var(--mut);font-family:"Heebo",sans-serif;font-size:.85rem;margin-left:10px}
+.files{display:grid;gap:12px}
+.fileitem{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.fileitem .ic{font-size:1.7rem}
+.fileitem h4{font-size:1.12rem;margin-bottom:2px}
+.fileitem p{color:var(--mut);font-size:1rem;line-height:1.45}
+.slide.active .fileitem{animation:rise .6s both}
+.slide.active .fileitem:nth-child(2){animation-delay:.25s}.slide.active .fileitem:nth-child(3){animation-delay:.5s}.slide.active .fileitem:nth-child(4){animation-delay:.75s}
+
+/* loop */
+.loopwrap{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;width:100%;max-width:1250px;margin-top:16px}
+@media(max-width:900px){.loopwrap{grid-template-columns:1fr}}
+.loopwrap svg{width:100%;max-width:500px;justify-self:center;overflow:visible}
+
+/* cheat sheet */
+.cmdrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cmdrow code{flex:1;min-width:0;direction:ltr;text-align:left;font-family:Consolas,monospace;background:rgba(0,0,0,.45);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;color:var(--green);font-size:.9rem;overflow-wrap:anywhere;line-height:1.5}
+.cp{flex:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:10px;padding:8px 12px;font-family:inherit;font-size:.85rem;transition:.2s}
+.cp:hover{background:rgba(34,211,238,.15);border-color:var(--cyan)}
+.cmdnote{color:var(--mut);font-size:.9rem;margin-top:3px}
+
+/* finale */
+.bigurl{direction:ltr;display:inline-flex;align-items:center;gap:16px;margin-top:36px;padding:20px 34px;border-radius:999px;font-family:Consolas,monospace;
+  font-size:clamp(1.1rem,2.2vw,1.8rem);color:var(--txt);text-decoration:none;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.55);
+  box-shadow:0 0 60px rgba(52,211,153,.25);transition:.3s}
+.bigurl:hover{transform:scale(1.04);box-shadow:0 0 90px rgba(52,211,153,.45)}
+#confetti{position:fixed;inset:0;z-index:4;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
+<canvas id="confetti"></canvas>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="progress" id="progress"></div>
 
@@ -380,19 +486,312 @@ td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
   </div>
 </section>
 
-<!-- 9. המשימה של היום -->
+<!-- 9. מפת הדרכים -->
 <section class="slide">
-  <div class="kicker r">המשימה של היום</div>
-  <h2 class="r" style="--d:1">מרעיון <span class="grad">לאתר חי</span></h2>
+  <div class="kicker r">המדריך המלא · צעד אחר צעד</div>
+  <h2 class="r" style="--d:1">שש פעולות <span class="grad">ואתם באוויר</span></h2>
+  <p class="sub r" style="--d:1">בלי לשלם שקל. בלי שרת. בערך רבע שעה.</p>
   <div class="pipe r" style="--d:2">
     <div class="track"><i></i></div>
-    <div class="step"><div class="dot">✍️</div><h4>כותבים</h4><p>בונים את דף הבית, צד הלקוח שלנו</p></div>
-    <div class="step"><div class="dot">📸</div><h4>Commit</h4><p>שומרים תמונת מצב עם Git</p></div>
-    <div class="step"><div class="dot">☁️</div><h4>Push</h4><p>שולחים למאגר שלנו ב-GitHub</p></div>
-    <div class="step"><div class="dot">⚙️</div><h4>Pages</h4><p>מפעילים את GitHub Pages</p></div>
-    <div class="step"><div class="dot">🎉</div><h4>באוויר!</h4><p>משתפים את הקישור עם כל העולם</p></div>
+    <div class="step"><div class="dot">👤</div><h4>פותחים חשבון</h4><p>נרשמים ל-GitHub</p></div>
+    <div class="step"><div class="dot">💿</div><h4>מתקינים Git</h4><p>פעם אחת במחשב</p></div>
+    <div class="step"><div class="dot">📦</div><h4>יוצרים מאגר</h4><p>הבית של הפרויקט בענן</p></div>
+    <div class="step"><div class="dot">🔗</div><h4>מחברים תיקייה</h4><p>המחשב שלכם פוגש את GitHub</p></div>
+    <div class="step"><div class="dot">🚀</div><h4>דוחפים</h4><p>add · commit · push</p></div>
+    <div class="step"><div class="dot">🌍</div><h4>מפעילים Pages</h4><p>והאתר באוויר!</p></div>
   </div>
-  <div class="live r" style="--d:5"><span class="pulse"></span>https://your-name.github.io/my-site</div>
+</section>
+
+<!-- 10. שלב 1: חשבון -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">1</div><div><div class="kicker">שלב 1 מתוך 6</div><h2>פותחים חשבון <span class="grad">GitHub</span></h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span>נכנסים לאתר <span class="chip">github.com</span> ולוחצים על <span class="chip g">Sign up</span></span></li>
+        <li><span>מקלידים <b>כתובת מייל</b> ובוחרים <b>סיסמה</b> חזקה</span></li>
+        <li><span>בוחרים <b>שם משתמש</b>. שימו לב, הוא יהיה חלק מהכתובת של האתר שלכם!</span></li>
+        <li><span>מקלידים את <b>הקוד שנשלח למייל</b> כדי לאשר שזה באמת אתם</span></li>
+        <li><span>בוחרים בתוכנית <span class="chip g">Free</span>. זהו, יש לכם חשבון!</span></li>
+      </ol>
+      <div class="tip">💡 שם המשתמש <b dir="ltr">avisalmon</b> הופך לכתובת <b dir="ltr">avisalmon.github.io</b>. בחרו שם קצר ונקי.</div>
+    </div>
+    <div class="browser r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="url">https://<b>github.com/signup</b></div></div>
+      <div class="bbody">
+        <div class="gh-top"><span>🐙</span> GitHub</div>
+        <div class="gh-h">Welcome to GitHub!</div>
+        <div class="gh-s">Let's begin the adventure</div>
+        <div class="field"><label>Email*</label><div class="input">you@example.com</div></div>
+        <div class="field"><label>Password*</label><div class="input">••••••••••••</div></div>
+        <div class="field"><label>Username*</label><div class="input typed hl">avisalmon</div></div>
+        <div class="field"><label>Your Country/Region*</label><div class="input">Israel ▾</div></div>
+        <div class="ghbtn hl" style="width:100%;text-align:center;margin-top:6px">Continue →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. שלב 2: Git -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">2</div><div><div class="kicker">שלב 2 מתוך 6</div><h2>מתקינים <span class="grad">Git</span> במחשב</h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span>נכנסים ל-<span class="chip">git-scm.com</span> ומורידים את Git ל-Windows</span></li>
+        <li><span>מתקינים: <span class="chip g">Next</span> <span class="chip g">Next</span> ... <span class="chip g">Finish</span>. ברירות המחדל מצוינות</span></li>
+        <li><span>פותחים <b>טרמינל</b> ובודקים ש-Git מותקן</span></li>
+        <li><span>מציגים את עצמכם ל-Git: <b>שם ומייל</b>. זה יופיע על כל שמירה שתעשו</span></li>
+      </ol>
+      <div class="tip">💡 <b>מה זה טרמינל?</b> חלון שבו כותבים פקודות למחשב במקום ללחוץ עם העכבר. ב-Windows זה PowerShell, וב-VS Code הוא מובנה.</div>
+      <div class="tip" style="background:rgba(34,211,238,.07);border-color:rgba(34,211,238,.3);color:#a5f3fc">✅ את שלבים 1 ו-2 עושים <b>פעם אחת בחיים</b>.</div>
+    </div>
+    <div class="term r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="ttl">Windows PowerShell</div></div>
+      <div class="tbody" data-term>
+        <div class="ln cmd" data-t="git --version"></div>
+        <div class="ln out" data-t="git version 2.46.2.windows.1"></div>
+        <div class="ln cmd" data-t='git config --global user.name "Your Name"'></div>
+        <div class="ln cmd" data-t='git config --global user.email "you@example.com"'></div>
+        <div class="ln good" data-t="✔ Git is ready!"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. שלב 3: מאגר -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">3</div><div><div class="kicker">שלב 3 מתוך 6</div><h2>יוצרים <span class="grad">מאגר חדש</span> (Repository)</h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span>ב-GitHub לוחצים על <span class="chip g">+</span> למעלה ובוחרים <span class="chip g">New repository</span></span></li>
+        <li><span>נותנים <b>שם למאגר</b>, למשל <span class="chip">StaticExample</span></span></li>
+        <li><span>בוחרים <span class="chip g">Public</span>. אחסון האתר בחינם עובד רק עם מאגר ציבורי</span></li>
+        <li><span><b>לא</b> מסמנים <span class="chip">Add a README file</span>. המאגר צריך להישאר ריק</span></li>
+        <li><span>לוחצים על <span class="chip g">Create repository</span></span></li>
+      </ol>
+      <div class="tip">💡 GitHub מציג מיד דף עם <b>כתובת המאגר</b> ופקודות החיבור. את הכתובת נעתיק לשלב הבא.</div>
+    </div>
+    <div class="browser r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="url">https://<b>github.com/new</b></div></div>
+      <div class="bbody">
+        <div class="gh-h">Create a new repository</div>
+        <div class="gh-s">A repository contains all project files, including the revision history.</div>
+        <div class="row">
+          <div class="field"><label>Owner *</label><div class="input">🐙 avisalmon ▾</div></div>
+          <div style="padding-bottom:18px;color:#8b949e">/</div>
+          <div class="field" style="flex:1"><label>Repository name *</label><div class="input typed hl">StaticExample</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="radio on hl"><div class="o"></div><div>Public<small>Anyone on the internet can see this repository.</small></div></div>
+        <div class="radio"><div class="o"></div><div>Private<small>You choose who can see and commit to this repository.</small></div></div>
+        <div class="hr"></div>
+        <div class="radio sq"><div class="o"></div><div>Add a README file<small>Leave this unchecked for now.</small></div></div>
+        <div style="text-align:right;margin-top:12px"><span class="ghbtn hl">Create repository</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. שלב 4א: הקבצים -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">4</div><div><div class="kicker">שלב 4 מתוך 6 · חלק א'</div><h2>מכינים את <span class="grad">התיקייה במחשב</span></h2></div></div>
+  <div class="grid tut">
+    <div class="files r" style="--d:1">
+      <div class="fileitem"><div class="ic">🌐</div><div><h4 dir="ltr" style="text-align:right">index.html</h4><p><b style="color:var(--txt)">האתר עצמו.</b> GitHub Pages מחפש בדיוק את השם הזה, בתיקייה הראשית.</p></div></div>
+      <div class="fileitem"><div class="ic">📘</div><div><h4 dir="ltr" style="text-align:right">README.md</h4><p><b style="color:var(--txt)">תעודת הזהות של הפרויקט.</b> מוצג בדף הראשי של המאגר ב-GitHub.</p></div></div>
+      <div class="fileitem"><div class="ic">🙈</div><div><h4 dir="ltr" style="text-align:right">.gitignore</h4><p><b style="color:var(--txt)">מה לא שולחים.</b> קבצים סודיים, סביבות עבודה וזבל של המחשב.</p></div></div>
+      <div class="fileitem"><div class="ic">🗂️</div><div><h4 dir="ltr" style="text-align:right">docs/</h4><p><b style="color:var(--txt)">מסמכי התכנון.</b> spec.md מתאר מה בונים, ו-backlog.md מה נשאר לעשות.</p></div></div>
+    </div>
+    <div class="card r" style="--d:2;padding:0;display:flex;flex-direction:column">
+      <div class="bbar" style="border-radius:22px 22px 0 0;direction:ltr"><i></i><i></i><i></i><div class="ttl">EXPLORER</div></div>
+      <div class="tree">
+        <div class="d">📁 StaticExample</div>
+        <div class="f">🌐 index.html <small>האתר</small></div>
+        <div class="f">📘 README.md <small>ההסבר</small></div>
+        <div class="f">🙈 .gitignore <small>לא לשליחה</small></div>
+        <div class="f d">📁 docs</div>
+        <div class="f deep">📄 spec.md <small>האפיון</small></div>
+        <div class="f deep">📄 backlog.md <small>המשימות</small></div>
+      </div>
+      <div class="tip" style="margin:auto 22px 22px">💡 <b>הכלל החשוב:</b> הקובץ הראשי חייב להיקרא <b dir="ltr">index.html</b> ולשבת בתיקייה הראשית.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. שלב 4ב: חיבור -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">4</div><div><div class="kicker">שלב 4 מתוך 6 · חלק ב'</div><h2>מחברים את התיקייה <span class="grad">ל-GitHub</span></h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span>פותחים טרמינל <b>בתוך תיקיית הפרויקט</b>. ב-VS Code: תפריט <span class="chip g">Terminal</span> ואז <span class="chip g">New Terminal</span></span></li>
+        <li><span><span class="chip">git init</span> הופך את התיקייה <b>למאגר Git מקומי</b></span></li>
+        <li><span><span class="chip">git branch -M main</span> קורא לענף הראשי בשם <b>main</b></span></li>
+        <li><span><span class="chip">git remote add origin ...</span> <b>מחבר</b> את התיקייה למאגר ב-GitHub</span></li>
+        <li><span><span class="chip">git remote -v</span> בודקים שהחיבור הצליח</span></li>
+      </ol>
+      <div class="tip">💡 <b dir="ltr">origin</b> הוא פשוט כינוי לכתובת של המאגר ב-GitHub, כדי שלא נצטרך להקליד אותה בכל פעם.</div>
+    </div>
+    <div class="term r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="ttl">Terminal · StaticExample</div></div>
+      <div class="tbody" data-term>
+        <div class="ln cmd" data-t="git init"></div>
+        <div class="ln out" data-t="Initialized empty Git repository in C:/Projects/StaticExample/.git/"></div>
+        <div class="ln cmd" data-t="git branch -M main"></div>
+        <div class="ln cmd" data-t="git remote add origin https://github.com/avisalmon/StaticExample.git"></div>
+        <div class="ln cmd" data-t="git remote -v"></div>
+        <div class="ln out" data-t="origin  https://github.com/avisalmon/StaticExample.git (fetch)"></div>
+        <div class="ln out" data-t="origin  https://github.com/avisalmon/StaticExample.git (push)"></div>
+        <div class="ln good" data-t="✔ Connected!"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. שלב 5: דחיפה -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">5</div><div><div class="kicker">שלב 5 מתוך 6</div><h2>שומרים <span class="grad">ודוחפים לענן</span></h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span><span class="chip">git add .</span> אוספים את <b>כל הקבצים</b> לשמירה. הנקודה אומרת "הכול"</span></li>
+        <li><span><span class="chip">git commit -m "..."</span> שומרים <b>תמונת מצב</b> עם הודעה שמסבירה מה עשינו</span></li>
+        <li><span><span class="chip">git push -u origin main</span> <b>שולחים</b> הכול ל-GitHub</span></li>
+        <li><span>בפעם הראשונה ייפתח <b>חלון התחברות</b> ל-GitHub. מאשרים, וזהו</span></li>
+        <li><span>מרעננים את דף המאגר ב-GitHub, <b>והקבצים שלכם שם!</b></span></li>
+      </ol>
+      <div class="tip">💡 add אוסף, commit שומר, push שולח. <b>שלוש מילים שכל מפתח בעולם מכיר.</b></div>
+    </div>
+    <div class="term r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="ttl">Terminal · StaticExample</div></div>
+      <div class="tbody" data-term>
+        <div class="ln cmd" data-t="git add ."></div>
+        <div class="ln cmd" data-t='git commit -m "first version of my site"'></div>
+        <div class="ln out" data-t="[main (root-commit) f069b5e] first version of my site"></div>
+        <div class="ln out" data-t=" 5 files changed, 742 insertions(+)"></div>
+        <div class="ln cmd" data-t="git push -u origin main"></div>
+        <div class="ln out" data-t="Writing objects: 100% (8/8), done."></div>
+        <div class="ln out" data-t="To https://github.com/avisalmon/StaticExample.git"></div>
+        <div class="ln good" data-t=" * [new branch]      main -> main"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16. שלב 6: Pages -->
+<section class="slide">
+  <div class="stephead r"><div class="badge">6</div><div><div class="kicker">שלב 6 מתוך 6</div><h2>מפעילים <span class="grad">GitHub Pages</span></h2></div></div>
+  <div class="grid tut">
+    <div class="card r" style="--d:1">
+      <ol class="steps">
+        <li><span>בדף המאגר לוחצים על <span class="chip g">Settings</span></span></li>
+        <li><span>בתפריט הצד בוחרים <span class="chip g">Pages</span></span></li>
+        <li><span>תחת Source בוחרים <span class="chip g">Deploy from a branch</span></span></li>
+        <li><span>ב-Branch בוחרים <span class="chip">main</span> ותיקייה <span class="chip">/ (root)</span>, ולוחצים <span class="chip g">Save</span></span></li>
+        <li><span>מחכים <b>כדקה</b> ומרעננים. הכתובת של האתר מופיעה למעלה!</span></li>
+      </ol>
+      <div class="tip">💡 מעכשיו, <b>כל push מעדכן את האתר אוטומטית</b> תוך דקה בערך.</div>
+    </div>
+    <div class="browser r" style="--d:2">
+      <div class="bbar"><i></i><i></i><i></i><div class="url">https://<b>github.com/avisalmon/StaticExample/settings/pages</b></div></div>
+      <div class="bbody">
+        <div class="tabs"><div>&lt;&gt; Code</div><div>Issues</div><div>Actions</div><div class="cur hl">⚙ Settings</div></div>
+        <div class="ghset">
+          <div class="side"><div>General</div><div>Collaborators</div><div>Branches</div><div>Actions</div><div class="cur hl">Pages</div><div>Secrets</div></div>
+          <div>
+            <div class="gh-h">GitHub Pages</div>
+            <div class="gh-s">Build and deployment</div>
+            <div class="field"><label>Source</label><div class="sel hl">Deploy from a branch ▾</div></div>
+            <div class="field"><label>Branch</label>
+              <div style="display:flex;gap:8px;align-items:center"><div class="sel">⎇ main ▾</div><div class="sel">📁 / (root) ▾</div><span class="ghbtn gray hl">Save</span></div></div>
+            <div class="live-banner">✅ Your site is live at <a>https://avisalmon.github.io/StaticExample/</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17. הלולאה: בודקים מקומית ואז דוחפים -->
+<section class="slide">
+  <div class="kicker r">מעכשיו, בכל שינוי</div>
+  <h2 class="r" style="--d:1">בודקים במחשב, <span class="grad">ורק אז דוחפים</span></h2>
+  <div class="loopwrap">
+    <div class="r" style="--d:2;display:flex;justify-content:center">
+      <svg viewBox="0 0 500 500">
+        <defs><linearGradient id="gloop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+        <path id="loop" d="M250 80 A170 170 0 1 1 249.9 80" fill="none" stroke="url(#gloop)" stroke-width="4" stroke-dasharray="10 10" class="wire" style="stroke:url(#gloop);opacity:.7"/>
+        <g class="glow" style="color:#22d3ee"><circle r="11" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#loop"/></animateMotion></circle></g>
+        <g><circle cx="250" cy="80" r="54" fill="#0d1328" stroke="#22d3ee" stroke-width="2"/><text x="250" y="98" font-size="44" text-anchor="middle">✏️</text>
+          <text x="250" y="14" class="nlabel">עורכים את הקוד</text></g>
+        <g><circle cx="420" cy="250" r="54" fill="#0d1328" stroke="#a78bfa" stroke-width="2"/><text x="420" y="268" font-size="44" text-anchor="middle">👀</text>
+          <text x="420" y="334" class="nlabel">בודקים בדפדפן</text></g>
+        <g><circle cx="250" cy="420" r="54" fill="#0d1328" stroke="#f472b6" stroke-width="2"/><text x="250" y="438" font-size="44" text-anchor="middle">🚀</text>
+          <text x="250" y="502" class="nlabel" direction="ltr">add · commit · push</text></g>
+        <g><circle cx="80" cy="250" r="54" fill="#0d1328" stroke="#34d399" stroke-width="2"/><text x="80" y="268" font-size="44" text-anchor="middle">🌍</text>
+          <text x="80" y="334" class="nlabel">האתר מתעדכן</text></g>
+        <text x="250" y="240" text-anchor="middle" fill="#e8ecff" font-size="26" font-weight="900">מקומי קודם</text>
+        <text x="250" y="272" text-anchor="middle" fill="#9aa4c7" font-size="18">ואז לכל העולם</text>
+      </svg>
+    </div>
+    <div class="card r" style="--d:3">
+      <h3><span class="emoji">🧠</span> ככה בדיוק נבנה האתר הזה</h3>
+      <ol class="steps">
+        <li><span>הבינה המלאכותית <b>Claude</b> כתבה את index.html ישירות על המחשב שלי</span></li>
+        <li><span>פתחתי את הקובץ <b>בדפדפן אצלי</b> ובדקתי שכל שקף נראה מושלם</span></li>
+        <li><span>רק כשהייתי מרוצה אמרתי לה: <b>"תדחוף"</b></span></li>
+        <li><span>Claude הריצה <b>add, commit ו-push</b>, ותוך דקה האתר התעדכן לכל העולם</span></li>
+      </ol>
+      <div class="tip">💡 <b>הכלל הזהב:</b> לא דוחפים לענן משהו שלא בדקנו קודם במחשב. כך האתר החי תמיד עובד.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18. דף עזר -->
+<section class="slide">
+  <div class="kicker r">שמרו את השקף הזה</div>
+  <h2 class="r" style="--d:1">דף העזר <span class="grad">של כל הפקודות</span></h2>
+  <div class="grid g3">
+    <div class="card r" style="--d:2">
+      <h3><span class="emoji">🖥️</span> פעם אחת במחשב</h3>
+      <div class="cmdrow"><code>git config --global user.name "Your Name"</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">מציגים את השם שלכם ל-Git</div>
+      <div class="cmdrow"><code>git config --global user.email "you@example.com"</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">ואת המייל</div>
+    </div>
+    <div class="card r" style="--d:3">
+      <h3><span class="emoji">📦</span> פעם אחת בפרויקט</h3>
+      <div class="cmdrow"><code>git init</code><button class="cp">העתק</button></div>
+      <div class="cmdrow"><code>git branch -M main</code><button class="cp">העתק</button></div>
+      <div class="cmdrow"><code>git remote add origin https://github.com/USER/REPO.git</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">מחליפים את USER ו-REPO בשלכם</div>
+      <div class="cmdrow"><code>git push -u origin main</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">הדחיפה הראשונה</div>
+    </div>
+    <div class="card r" style="--d:4">
+      <h3><span class="emoji">🔁</span> בכל שינוי</h3>
+      <div class="cmdrow"><code>git add .</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">אוספים הכול</div>
+      <div class="cmdrow"><code>git commit -m "what I changed"</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">שומרים תמונת מצב</div>
+      <div class="cmdrow"><code>git push</code><button class="cp">העתק</button></div>
+      <div class="cmdnote">שולחים, והאתר מתעדכן</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19. סיום -->
+<section class="slide" data-confetti>
+  <div class="kicker r">וזהו!</div>
+  <h1 class="r" style="--d:1">האתר שלכם<br><span class="grad">באוויר</span> 🎉</h1>
+  <p class="sub r" style="--d:2">מה שהתחיל כקובץ אחד במחשב, עכשיו כל העולם יכול לראות. בחינם.</p>
+  <a class="bigurl r" style="--d:3" href="https://avisalmon.github.io/StaticExample/" target="_blank" rel="noopener"><span class="pulse" style="width:16px;height:16px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite"></span>avisalmon.github.io/StaticExample</a>
+  <div class="pills r" style="--d:4">
+    <span class="pill">👤 חשבון</span><span class="pill">💿 Git</span><span class="pill">📦 מאגר</span>
+    <span class="pill">🔗 חיבור</span><span class="pill">🚀 push</span><span class="pill">🌍 Pages</span>
+  </div>
 </section>
 
 <nav class="nav" id="nav"></nav>
@@ -413,6 +812,52 @@ function go(i){
   document.getElementById('counter').textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
   history.replaceState(null,'','#'+(i+1));
+  document.querySelectorAll('[data-term]').forEach(t=>{if(!slides[i].contains(t))t._run=(t._run||0)+1});
+  slides[i].querySelectorAll('[data-term]').forEach(t=>runTerm(t));
+  if(slides[i].hasAttribute('data-confetti'))setTimeout(confetti,500);
+}
+
+/* typing terminal */
+function runTerm(t){
+  const id=(t._run=(t._run||0)+1), lines=[...t.querySelectorAll('.ln')];
+  lines.forEach(l=>{l.textContent='';l.style.display='none';l.classList.remove('typing')});
+  let li=0;
+  const next=()=>{
+    if(t._run!==id||li>=lines.length)return;
+    const l=lines[li++], full=l.dataset.t;
+    l.style.display='block';
+    if(!l.classList.contains('cmd')){l.textContent=full;setTimeout(next,220);return}
+    l.classList.add('typing');let k=0;
+    const ch=()=>{if(t._run!==id)return;l.textContent=full.slice(0,++k);
+      if(k<full.length)setTimeout(ch,26);else{setTimeout(()=>{l.classList.remove('typing');next()},420)}};
+    ch();
+  };
+  setTimeout(()=>{if(t._run===id)next()},900);
+}
+
+/* copy buttons */
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();
+  const txt=b.previousElementSibling.textContent;
+  const done=()=>{b.textContent='✔ הועתק';setTimeout(()=>b.textContent='העתק',1500)};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,done)}
+  else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove();done()}
+}));
+
+/* confetti */
+function confetti(){
+  const cv=document.getElementById('confetti'),g=cv.getContext('2d'),r=devicePixelRatio||1;
+  cv.width=innerWidth*r;cv.height=innerHeight*r;
+  const cols=['#22d3ee','#a78bfa','#f472b6','#34d399','#fbbf24','#ffffff'];
+  const ps=Array.from({length:260},()=>({x:cv.width/2+(Math.random()-.5)*cv.width*.3,y:cv.height*.55,
+    vx:(Math.random()-.5)*26*r,vy:(-Math.random()*26-10)*r,s:(Math.random()*8+5)*r,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(now){
+    g.clearRect(0,0,cv.width,cv.height);
+    for(const p of ps){p.vy+=.55*r;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+      g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}
+    if(now-t0<5000)requestAnimationFrame(f);else g.clearRect(0,0,cv.width,cv.height);
+  })(t0);
 }
 /* RTL: left arrow = next, right arrow = back */
 document.addEventListener('keydown',e=>{
